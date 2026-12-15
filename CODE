@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Totally Simple Test</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f4f9;
+            color: #222;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+        .card {
+            background: #fff;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h2 { margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .question { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #0969da;
+        }
+        .error {
+            color: #d1242f;
+            font-size: 0.875rem;
+            margin-top: 5px;
+            min-height: 18px;
+        }
+        .hint {
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2da44e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background-color: #2c974b; }
+        button.secondary {
+            background-color: #57606a;
+            margin-top: 15px;
+        }
+        button.secondary:hover { background-color: #424a53; }
+        .hidden { display: none; }
+        .summary-box {
+            background: #f6f8fa;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .summary-box p { margin: 8px 0; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Totally Simple Test</h2>
+
+    <form id="testForm" novalidate>
+        <!-- Question 1 -->
+        <div class="question">
+            <label for="firstName">1. First name:</label>
+            <input type="text" id="firstName" placeholder="Enter your first name...">
+            <div id="nameError" class="error"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="question">
+            <label for="mic">2. What is a microphone: true or false</label>
+            <input type="text" id="mic" placeholder="Type your answer...">
+            <div id="micHint" class="hint"></div>
+            <div id="micError" class="error"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="question">
+            <label for="age">3. Enter your age:</label>
+            <input type="number" id="age" placeholder="e.g. 25">
+            <div id="ageError" class="error"></div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="question">
+            <label for="under18">4. Are you under the age of 18?</label>
+            <select id="under18">
+                <option value="">-- Select --</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+            <div id="under18Error" class="error"></div>
+        </div>
+
+        <!-- Conditional Reason Box -->
+        <div class="question hidden" id="reasonContainer">
+            <label for="reason">If under the age of 18 please state why:</label>
+            <textarea id="reason" rows="3" placeholder="Explain yourself..."></textarea>
+            <div id="reasonError" class="error"></div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="question">
+            <label for="gender">5. Which gender do you identify as?</label>
+            <select id="gender">
+                <option value="">-- Select --</option>
+                <option value="Male">Male</option>
+                <option value="Option 2">Option 2</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Unexpected item in bagging area">Unexpected item in bagging area</option>
+                <option value="GREENLAND">GREENLAND</option>
+            </select>
+            <div id="genderHint" class="hint"></div>
+            <div id="genderError" class="error"></div>
+        </div>
+
+        <button type="submit">Submit Test</button>
+    </form>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="hidden">
+        <h3>Test Passed!</h3>
+        <p>Your totally simple answers have been officially recorded:</p>
+        <div class="summary-box" id="summaryContent"></div>
+        <button type="button" class="secondary" id="resetBtn">Take Test Again</button>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("testForm");
+    const firstNameInput = document.getElementById("firstName");
+    const micInput = document.getElementById("mic");
+    const ageInput = document.getElementById("age");
+    const under18Select = document.getElementById("under18");
+    const reasonContainer = document.getElementById("reasonContainer");
+    const reasonInput = document.getElementById("reason");
+    const genderSelect = document.getElementById("gender");
+
+    // Live reaction for Question 2 (Microphone)
+    micInput.addEventListener("input", () => {
+        const val = micInput.value.trim().toLowerCase();
+        const hint = document.getElementById("micHint");
+        if (val === "true") {
+            hint.textContent = "Bold choice. A microphone is indeed true.";
+        } else if (val === "false") {
+            hint.textContent = "Interesting. Microphones are a lie.";
+        } else if (val !== "") {
+            hint.textContent = "That's neither true nor false, but I'll allow it.";
+        } else {
+            hint.textContent = "";
+        }
+    });
+
+    // Show/hide Question 4 text box based on Yes/No dropdown
+    under18Select.addEventListener("change", () => {
+        if (under18Select.value === "yes") {
+            reasonContainer.classList.remove("hidden");
+        } else {
+            reasonContainer.classList.add("hidden");
+            reasonInput.value = "";
+            document.getElementById("reasonError").textContent = "";
+        }
+    });
+
+    // Live reaction for Question 5 (Gender)
+    genderSelect.addEventListener("change", () => {
+        const hint = document.getElementById("genderHint");
+        const reactions = {
+            "Male": "Classic.",
+            "Option 2": "A person of mystery.",
+            "Female": "Classic.",
+            "Other": "Valid.",
+            "Unexpected item in bagging area": "Please remove item before continuing.",
+            "GREENLAND": "Population: ~56,000 (plus you)."
+        };
+        hint.textContent = reactions[genderSelect.value] || "";
+    });
+
+    // Form submission & validation
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let valid = true;
+
+        // 1. Validate First Name (must be a number)
+        const nameVal = firstNameInput.value.trim();
+        const nameErr = document.getElementById("nameError");
+        if (!nameVal || isNaN(nameVal)) {
+            nameErr.textContent = "First name must be a number.";
+            valid = false;
+        } else {
+            nameErr.textContent = "";
+        }
+
+        // 2. Validate Microphone (must not be empty)
+        const micVal = micInput.value.trim();
+        const micErr = document.getElementById("micError");
+        if (!micVal) {
+            micErr.textContent = "Please answer the microphone question.";
+            valid = false;
+        } else {
+            micErr.textContent = "";
+        }
+
+        // 3. Validate Age (must be > 100)
+        const ageVal = Number(ageInput.value);
+        const ageErr = document.getElementById("ageError");
+        if (!ageInput.value || isNaN(ageVal) || ageVal <= 100) {
+            ageErr.textContent = "That age is already taken. Enter a number higher than 100.";
+            valid = false;
+        } else {
+            ageErr.textContent = "";
+        }
+
+        // 4. Validate Under 18 & Reason
+        const under18Val = under18Select.value;
+        const under18Err = document.getElementById("under18Error");
+        const reasonVal = reasonInput.value.trim();
+        const reasonErr = document.getElementById("reasonError");
+
+        if (!under18Val) {
+            under18Err.textContent = "Please select Yes or No.";
+            valid = false;
+        } else {
+            under18Err.textContent = "";
+        }
+
+        if (under18Val === "yes" && !reasonVal) {
+            reasonErr.textContent = "You must state why you are under 18.";
+            valid = false;
+        } else {
+            reasonErr.textContent = "";
+        }
+
+        // 5. Validate Gender
+        const genderVal = genderSelect.value;
+        const genderErr = document.getElementById("genderError");
+        if (!genderVal) {
+            genderErr.textContent = "Please select a gender.";
+            valid = false;
+        } else {
+            genderErr.textContent = "";
+        }
+
+        // If everything passes, show the summary screen
+        if (valid) {
+            const summary = document.getElementById("summaryContent");
+            summary.innerHTML = `
+                <p><strong>First Name:</strong> ${nameVal}</p>
+                <p><strong>What is a microphone:</strong> ${micVal}</p>
+                <p><strong>Age:</strong> ${ageVal}</p>
+                <p><strong>Under 18:</strong> ${under18Val === "yes" ? "Yes" : "No"}</p>
